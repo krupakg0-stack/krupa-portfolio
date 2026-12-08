@@ -2,13 +2,8 @@ node_modules/
 build/
 dist/
 coverage/
-.vite/
-.vercel/
-.aistudio/
 .DS_Store
-Thumbs.db
 *.log
-*.tsbuildinfo
 .env*
 !.env.example
-/data/
+data/

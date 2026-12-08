@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Code2, ExternalLink, FolderGit2, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Code2, ExternalLink, FolderGit2, Globe, X } from 'lucide-react';
 import { PORTFOLIO_DATA, ProjectItem } from '../data/portfolio';
 import { Reveal } from './MotionPrimitives';
 
@@ -27,8 +27,12 @@ export function Projects() {
     };
     if (selectedProject) {
       window.addEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = 'hidden';
     }
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
   }, [selectedProject]);
 
   const handleOpenProject = (project: ProjectItem, focusSourceNotice = false) => {
@@ -59,7 +63,7 @@ export function Projects() {
                 Featured Projects
               </h2>
               <p className="text-sm sm:text-base text-[#A0A9BC]">
-                Practical applications built to explore accessibility, full-stack workflows, and interactive user experiences.
+                Practical applications built to explore accessibility, productivity, full-stack workflows, and interactive user experiences.
               </p>
             </div>
 
@@ -97,15 +101,20 @@ export function Projects() {
           {filteredProjects.map((project, index) => (
             <Reveal key={project.id} delay={index * 0.06}>
               <article className="group h-full rounded-2xl bg-[#101729] hairline-border hover:border-[#5B8CFF]/45 transition-all duration-200 overflow-hidden flex flex-col">
-                {/* Project Preview Image */}
-                <div className="relative aspect-video bg-[#080B16] overflow-hidden border-b border-[rgba(148,173,255,0.12)]">
+                {/* Project Preview Screenshot (uniform landscape dimensions) */}
+                <button
+                  type="button"
+                  onClick={() => handleOpenProject(project, false)}
+                  aria-label={`Preview ${project.title} screenshot and details`}
+                  className="relative aspect-[2/1] w-full bg-[#080B16] overflow-hidden border-b border-[rgba(148,173,255,0.12)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#5B8CFF]"
+                >
                   {!failedImages[project.id] ? (
                     <img
                       src={project.image}
-                      alt={`${project.title} project preview`}
+                      alt={`${project.title} working screenshot`}
                       referrerPolicy="no-referrer"
                       onError={() => handleImageError(project.id)}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#101729] to-[#080B16] p-6 text-center">
@@ -117,9 +126,9 @@ export function Projects() {
                   )}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#101729]/80 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#101729]/65 to-transparent"
                   />
-                </div>
+                </button>
 
                 {/* Project Body */}
                 <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-6">
@@ -154,8 +163,8 @@ export function Projects() {
                   </div>
 
                   <div>
-                    {/* Clean unboxed technology list with typographic separators */}
-                    <div className="pt-4 pb-5 border-t border-[rgba(148,173,255,0.1)]">
+                    {/* Clean unboxed technology list + Vercel deployment link */}
+                    <div className="pt-4 pb-5 border-t border-[rgba(148,173,255,0.1)] space-y-2">
                       {project.technologies.length > 0 ? (
                         <p className="font-mono text-xs text-[#CBD5EC] flex flex-wrap items-center gap-x-2 gap-y-1">
                           {project.technologies.map((tech, idx) => (
@@ -171,8 +180,20 @@ export function Projects() {
                         </p>
                       ) : (
                         <p className="font-mono text-xs text-[#A0A9BC]">
-                          {project.technologyNote || 'Implementation details available on request'}
+                          {project.technologyNote || 'Web Application'}
                         </p>
+                      )}
+
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-mono text-xs text-[#5B8CFF] hover:text-[#9B7BFF] transition-colors break-all"
+                        >
+                          <Globe className="w-3.5 h-3.5 shrink-0" />
+                          <span>{project.liveUrl.replace(/^https?:\/\//, '')}</span>
+                        </a>
                       )}
                     </div>
 
@@ -204,7 +225,7 @@ export function Projects() {
                           href={project.repoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-[#F5F7FF] bg-[#080B16] hover:bg-[#141D33] hairline-border rounded-xl transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B8CFF]"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-[#F5F7FF] bg-[#080B16] hover:bg-[#141D33] hairline-border hover:border-[#5B8CFF]/45 rounded-xl transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B8CFF]"
                         >
                           <FolderGit2 className="w-4 h-4 text-[#9B7BFF]" />
                           View Source Code
@@ -241,7 +262,7 @@ export function Projects() {
           }}
         >
           <div
-            className="relative w-full max-w-2xl rounded-2xl bg-[#101729] hairline-border-strong overflow-hidden shadow-2xl"
+            className="relative w-full max-w-3xl rounded-2xl bg-[#101729] hairline-border-strong overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-[rgba(148,173,255,0.14)]">
@@ -264,14 +285,14 @@ export function Projects() {
               </button>
             </div>
 
-            <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-              <div className="aspect-video rounded-xl overflow-hidden bg-[#080B16] hairline-border">
+            <div className="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+              <div className="aspect-[2/1] rounded-xl overflow-hidden bg-[#080B16] hairline-border">
                 {!failedImages[selectedProject.id] ? (
                   <img
                     src={selectedProject.image}
                     alt={`${selectedProject.title} showcase`}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain bg-[#080B16]"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-[#A0A9BC] text-sm">
@@ -300,25 +321,47 @@ export function Projects() {
                 </div>
               )}
 
-              <div className="pt-3 border-t border-[rgba(148,173,255,0.12)]">
-                <p className="text-xs font-semibold text-[#F5F7FF] mb-1">Technologies</p>
-                <p className="font-mono text-xs text-[#A0A9BC]">
-                  {selectedProject.technologies.length > 0
-                    ? selectedProject.technologies.join(' · ')
-                    : selectedProject.technologyNote || 'To be finalized'}
-                </p>
+              <div className="pt-3 border-t border-[rgba(148,173,255,0.12)] flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold text-[#F5F7FF] mb-1">Details</p>
+                  <p className="font-mono text-xs text-[#A0A9BC]">
+                    {selectedProject.technologies.length > 0
+                      ? selectedProject.technologies.join(' · ')
+                      : selectedProject.technologyNote || 'Web Application'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  {selectedProject.liveUrl && (
+                    <a
+                      href={selectedProject.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-xs sm:text-sm font-semibold text-[#F5F7FF] transition-colors whitespace-nowrap"
+                    >
+                      Open Live Site
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+                  {selectedProject.repoUrl && (
+                    <a
+                      href={selectedProject.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#080B16] hover:bg-[#141D33] hairline-border text-xs sm:text-sm font-medium text-[#F5F7FF] transition-colors whitespace-nowrap"
+                    >
+                      <FolderGit2 className="w-4 h-4 text-[#9B7BFF]" />
+                      GitHub Repo
+                    </a>
+                  )}
+                </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#080B16] hairline-border text-xs sm:text-sm text-[#A0A9BC]">
-                {modalNotice ? (
-                  <p className="text-[#CBD5EC]">{modalNotice}</p>
-                ) : (
-                  <p>
-                    Live demo and source repository links are configured as placeholders until deployment URLs are added in{' '}
-                    <code className="font-mono text-[#5B8CFF]">src/data/portfolio.ts</code>.
-                  </p>
-                )}
-              </div>
+              {modalNotice && (
+                <div className="p-4 rounded-xl bg-[#080B16] hairline-border text-xs sm:text-sm text-[#CBD5EC]">
+                  <p>{modalNotice}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
